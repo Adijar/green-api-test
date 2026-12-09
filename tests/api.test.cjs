@@ -1,0 +1,14 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const api = require('../api.js');
+const config = api.connection('1101000000', 'fake-test-token');
+test('automatic endpoint and manual override', () => { assert.equal(config.base, 'https://1101.api.green-api.com'); assert.equal(api.connection('1101000000', 'fake-test-token', 'https://api.greenapi.com/').base, 'https://api.greenapi.com'); });
+test('invalid credentials and untrusted host rejected', () => { for (const args of [['abc', 'token'], ['1101000000', ''], ['1101000000', 'a/b'], ['1101000000', 'token', 'https://api.green-api.com.evil.test'], ['1101000000', 'token', 'http://api.green-api.com']]) assert.throws(() => api.connection(...args), api.InputError); });
+test('normalizes phone', () => assert.equal(api.chatId('+7 (777) 123-45-67'), '77771234567@c.us'));
+test('invalid phone and blank message', () => { assert.throws(() => api.chatId('123abc')); assert.throws(() => api.messageBody('77771234567', '  ')); });
+test('message payload', () => assert.deepEqual(api.messageBody('77771234567', ' Hello! '), { chatId: '77771234567@c.us', message: ' Hello! ' }));
+test('file payload derives name and ignores URL query', () => assert.deepEqual(api.fileBody('77771234567', 'https://example.com/a%20b.png?q=1'), { chatId: '77771234567@c.us', urlFile: 'https://example.com/a%20b.png?q=1', fileName: 'a b.png' }));
+test('manual filename and invalid file inputs', () => { assert.equal(api.fileBody('77771234567', 'https://example.com/download', 'test.txt').fileName, 'test.txt'); assert.throws(() => api.fileBody('77771234567', 'https://example.com/download')); assert.throws(() => api.fileBody('77771234567', 'javascript:alert(1)', 'test.txt')); });
+for (const [method, verb] of Object.entries(api.methods)) test(`${method}: correct URL, verb, body`, async () => { const body = { chatId: '77771234567@c.us' }; const result = await api.request(method, config, body, async (url, options) => { assert.equal(url, `${config.base}/waInstance1101000000/${method}/fake-test-token`); assert.equal(options.method, verb); assert.equal(options.credentials, 'omit'); assert.equal(options.redirect, 'error'); if (verb === 'POST') { assert.equal(options.headers['Content-Type'], 'application/json'); assert.equal(options.body, JSON.stringify(body)); } else assert.equal(options.body, undefined); return new Response('{"ok":true}', { status: 200 }); }); assert.deepEqual(result, { ok: true, status: 200, data: { ok: true } }); });
+test('HTTP error and non-JSON response preserved', async () => { const r = await api.request('getSettings', config, undefined, async () => new Response('Bad gateway', { status: 502 })); assert.deepEqual(r, { ok: false, status: 502, data: 'Bad gateway' }); });
+test('network failure propagates', async () => await assert.rejects(api.request('getSettings', config, undefined, async () => { throw new TypeError('network error'); })));

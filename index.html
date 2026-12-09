@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.green-api.com https://*.api.green-api.com https://api.greenapi.com https://*.api.greenapi.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>GREEN-API | Тестовое задание</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="api.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<main class="page">
+  <header class="header">
+    <p class="eyebrow">ТЕСТОВОЕ ЗАДАНИЕ · L2 SUPPORT</p>
+    <h1>GREEN-API <span> / WhatsApp</span></h1>
+    <p class="intro">Проверка подключения и отправка сообщений через API.</p>
+  </header>
+  <div class="workspace">
+    <section class="controls" aria-label="Методы API">
+      <form id="credentials" autocomplete="off">
+        <h2>Подключение</h2>
+        <label for="instance">idInstance</label>
+        <input id="instance" placeholder="1101000000" inputmode="numeric" spellcheck="false" maxlength="20">
+        <label for="token">ApiTokenInstance</label>
+        <input id="token" type="password" placeholder="Введите токен" autocomplete="off" spellcheck="false" maxlength="512">
+        <details>
+          <summary>Дополнительно: apiUrl</summary>
+          <label for="api-url">Адрес API из личного кабинета</label>
+          <input id="api-url" type="url" placeholder="https://1101.api.green-api.com" spellcheck="false">
+          <p class="hint">Если поле пустое, адрес определяется по первым четырём цифрам idInstance. При необходимости укажите точный адрес из кабинета.</p>
+        </details>
+      </form>
+      <section class="method-group" aria-label="Информация об инстансе">
+        <button type="button" data-method="getSettings"><span class="verb get">GET</span>getSettings</button>
+        <button type="button" data-method="getStateInstance"><span class="verb get">GET</span>getStateInstance</button>
+      </section>
+      <form id="message-form" class="method-group" autocomplete="off" novalidate>
+        <h2>Сообщение</h2>
+        <label for="message-phone">Номер получателя</label>
+        <input id="message-phone" type="tel" placeholder="77771234567" maxlength="40">
+        <label for="message">Текст сообщения</label>
+        <textarea id="message" rows="3" placeholder="Hello World!"></textarea>
+        <button type="submit" data-method="sendMessage"><span class="verb post">POST</span>sendMessage</button>
+      </form>
+      <form id="file-form" class="method-group" autocomplete="off" novalidate>
+        <h2>Файл по ссылке</h2>
+        <label for="file-phone">Номер получателя</label>
+        <input id="file-phone" type="tel" placeholder="77771234567" maxlength="40">
+        <label for="file-url">Прямая ссылка на файл</label>
+        <input id="file-url" type="url" placeholder="https://example.com/file.png" spellcheck="false">
+        <details>
+          <summary>Указать имя файла вручную</summary>
+          <label for="file-name">fileName (с расширением)</label>
+          <input id="file-name" placeholder="file.png" maxlength="255">
+        </details>
+        <button type="submit" data-method="sendFileByUrl"><span class="verb post">POST</span>sendFileByUrl</button>
+      </form>
+    </section>
+    <section class="response-panel" aria-label="Результат запроса">
+      <div class="response-heading"><label for="response">Ответ</label><button id="clear" class="small" type="button">Очистить</button></div>
+      <div class="response-meta" aria-live="polite"><span id="status" data-kind="idle">Ожидание запроса</span><span id="duration"></span></div>
+      <textarea id="response" readonly spellcheck="false" placeholder="Здесь появится ответ GREEN-API в формате JSON."></textarea>
+      <p id="diagnostic" class="hint" role="status">Выберите метод после ввода параметров подключения.</p>
+    </section>
+  </div>
+  <footer>Токен не сохраняется приложением. Запросы отправляются напрямую в GREEN-API. <a href="https://green-api.com/docs/" target="_blank" rel="noopener noreferrer">Документация ↗</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,2 @@
+GREEN-API test file
+This is a harmless sample for sendFileByUrl.
